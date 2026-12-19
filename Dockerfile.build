@@ -1,12 +1,12 @@
 # Builds a static umask-wrapper and runs test.sh against it on each target platform.
 # docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7,linux/386 -f Dockerfile.build -o dist .
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS build
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS build
 RUN apk add --no-cache gcc musl-dev
 COPY umask-wrapper.c /src/
 RUN gcc -static -Os -Wall -Wextra -Werror -o /umask-wrapper /src/umask-wrapper.c \
     && strip /umask-wrapper
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS test
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS test
 COPY --from=build /umask-wrapper /usr/local/bin/umask-wrapper
 COPY test.sh /test.sh
 RUN sh /test.sh /usr/local/bin/umask-wrapper
